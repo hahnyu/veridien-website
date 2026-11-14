@@ -743,11 +743,6 @@ figcaption {
   outline-offset: -1px;
 }
 
-.advisor {
-  margin-top: 28px;
-  color: var(--ink-soft);
-}
-
 /* The one dark band: where the page asks for something. */
 .partner {
   color: var(--field);

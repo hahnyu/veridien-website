@@ -128,9 +128,6 @@ export function People() {
           </li>
         ))}
       </ul>
-      <p className="advisor">
-        Advised by Dr. Suélia de Siqueira Rodrigues Fleury Rosa, Cornell University
-      </p>
     </section>
   );
 }
