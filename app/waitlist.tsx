@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { Select } from "./select";
 import { ENDPOINT, INTERESTS, LIMITS, ROLES } from "./waitlist-fields";
 
 const DIALOG_ID = "waitlist";
@@ -75,7 +76,10 @@ export function WaitlistDialog({ contact }: { contact: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(next),
       });
-      if (!response.ok) throw new Error(`Waitlist request failed: ${response.status}`);
+      // Only the backend's own yes counts. A 200 that is some other page must not read as stored.
+      const answer: unknown = response.ok ? await response.json() : null;
+      const stored = typeof answer === "object" && answer !== null && "ok" in answer && answer.ok === true;
+      if (!stored) throw new Error(`Waitlist request failed: ${response.status}`);
       setStatus("done");
     } catch {
       setStatus("error");
@@ -130,24 +134,8 @@ export function WaitlistDialog({ contact }: { contact: string }) {
                 maxLength={LIMITS.organization}
               />
             </label>
-            <label className="field">
-              <span>Role</span>
-              <select name="role" defaultValue="">
-                <option value="">Choose one</option>
-                {ROLES.map((role) => (
-                  <option key={role}>{role}</option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              <span>Interested in</span>
-              <select name="interest" defaultValue="">
-                <option value="">Choose one</option>
-                {INTERESTS.map((interest) => (
-                  <option key={interest}>{interest}</option>
-                ))}
-              </select>
-            </label>
+            <Select name="role" label="Role" options={ROLES} />
+            <Select name="interest" label="Interested in" options={INTERESTS} />
             <label className="waitlist-trap" aria-hidden="true">
               Website
               <input name="website" type="text" tabIndex={-1} autoComplete="off" />

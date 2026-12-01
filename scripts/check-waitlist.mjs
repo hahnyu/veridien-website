@@ -40,7 +40,15 @@ async function send(body, { method = "POST", type = "application/json" } = {}) {
   }
 }
 
-const stored = (r) => r.status >= 200 && r.status < 300;
+/** Stored means a 2xx whose body is the backend's own yes. The form reads it the same way. */
+const stored = (r) => {
+  if (r.status < 200 || r.status >= 300) return false;
+  try {
+    return JSON.parse(r.text).ok === true;
+  } catch {
+    return false;
+  }
+};
 const is = (code) => (r) => r.status === code;
 
 const checks = [

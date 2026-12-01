@@ -964,7 +964,7 @@ html:has(.waitlist-dialog[open]) {
 
 /* The same height as the button, and never under 16px, or iOS zooms the page on focus. */
 .field input,
-.field select {
+.select-trigger {
   width: 100%;
   height: 46px;
   margin: 0;
@@ -977,30 +977,90 @@ html:has(.waitlist-dialog[open]) {
   transition: background-color 150ms ease;
 }
 
-.field select {
+/* A dropdown the page draws itself (app/select.tsx): a button, and a list in the panel's colours. */
+.select-trigger {
+  display: flex;
+  align-items: center;
   padding-right: 40px;
-  text-overflow: ellipsis;
+  text-align: left;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f5f8f6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 12px 8px;
+  cursor: pointer;
 }
 
-/* A list that opens on the page's own colours, where the browser draws one of its own. */
-.field option {
-  color: var(--ink);
-  background: var(--field);
+.select-trigger span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/*
+ * The list stands above the dialog, so it is never cut off by the panel's edge. Its colour is the
+ * field's fill one step lighter, mixed solid because part of it can hang over the dimmed page. Rows
+ * are 40px and the padding 6px: app/select.tsx places the list from those two numbers.
+ */
+.select-list {
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--field);
+  background: color-mix(in srgb, var(--field) 14%, var(--band));
+  border: 0;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.28);
+}
+
+.select-option {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 10px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.select-option[data-active] {
+  background: rgb(245 248 246 / 0.12);
+}
+
+.select-option[aria-selected="true"] {
+  font-weight: 500;
+}
+
+.select-option svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .select-list:popover-open {
+    transition: opacity 120ms ease, translate 120ms ease;
+  }
+
+  @starting-style {
+    .select-list:popover-open {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
 }
 
 .field input:hover,
-.field select:hover,
+.select-trigger:hover,
 .field input:focus-visible,
-.field select:focus-visible {
+.select-trigger:focus-visible,
+.select-trigger[aria-expanded="true"] {
   background-color: rgb(245 248 246 / 0.14);
 }
 
 .field input:focus-visible,
-.field select:focus-visible,
+.select-trigger:focus-visible,
 .waitlist-submit:focus-visible,
 .waitlist-close:focus-visible,
 .waitlist-dialog a:focus-visible {
@@ -1103,9 +1163,18 @@ html:has(.waitlist-dialog[open]) {
 .button,
 .cta,
 .field input,
-.field select,
+.select-trigger,
 .waitlist-submit {
   --g2: 11px;
+}
+
+/* The list's corner is its row's corner plus the padding between them. */
+.select-list {
+  --g2: 12px;
+}
+
+.select-option {
+  --g2: 6px;
 }
 
 .site-nav-waitlist {
@@ -1124,7 +1193,9 @@ html:has(.waitlist-dialog[open]) {
   .button,
   .cta,
   .field input,
-  .field select,
+  .select-trigger,
+  .select-list,
+  .select-option,
   .waitlist-submit,
   .waitlist-dialog {
     border-radius: var(--g2);
@@ -1144,7 +1215,9 @@ html:has(.waitlist-dialog[open]) {
   .person img,
   .cta,
   .field input,
-  .field select,
+  .select-trigger,
+  .select-list,
+  .select-option,
   .waitlist-submit,
   .waitlist-dialog {
     --g2-mask: var(--g2-tl) 0 0 / var(--g2) var(--g2) no-repeat, var(--g2-tr) 100% 0 / var(--g2) var(--g2) no-repeat,
@@ -1161,7 +1234,7 @@ html:has(.waitlist-dialog[open]) {
   }
 
   .field input:focus-visible,
-  .field select:focus-visible {
+  .select-trigger:focus-visible {
     outline-offset: -2px;
   }
 
