@@ -1,4 +1,4 @@
-const EMAIL = "contact@veridienlabs.org";
+export const EMAIL = "contact@veridienlabs.org";
 
 const PAPERS = [
   {

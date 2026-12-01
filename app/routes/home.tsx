@@ -1,8 +1,9 @@
 import { Compare } from "../compare";
 import { glideTo } from "../glide";
 import { ScrollExplode } from "../scroll-explode";
-import { Partner, People, Research } from "../sections";
+import { EMAIL, Partner, People, Research } from "../sections";
 import { SiteHeader } from "../site-header";
+import { openWaitlist, WaitlistDialog } from "../waitlist";
 import { Walkthrough } from "../walkthrough";
 import type { Route } from "./+types/home";
 
@@ -34,6 +35,9 @@ export default function Home() {
               <a className="button" href="#partner" onClick={glideTo}>
                 Partner with us
               </a>
+              <button className="cta" type="button" onClick={openWaitlist}>
+                Join the waitlist
+              </button>
             </div>
           </div>
         </ScrollExplode>
@@ -49,6 +53,7 @@ export default function Home() {
         <People />
         <Partner />
       </main>
+      <WaitlistDialog contact={EMAIL} />
     </>
   );
 }

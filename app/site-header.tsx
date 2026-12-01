@@ -1,4 +1,5 @@
 import { glideTo } from "./glide";
+import { openWaitlist } from "./waitlist";
 import { Wordmark } from "./wordmark";
 
 export function SiteHeader() {
@@ -20,6 +21,9 @@ export function SiteHeader() {
         <a className="site-nav-partner" href="#partner" onClick={glideTo}>
           Partner with us
         </a>
+        <button className="cta site-nav-waitlist" type="button" onClick={openWaitlist}>
+          Join the waitlist
+        </button>
       </nav>
     </header>
   );

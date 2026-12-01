@@ -171,6 +171,36 @@ a:focus-visible {
   scale: 0.96;
 }
 
+/* The filled button: it opens the waitlist, wherever it stands. The outline button stays the quieter ask. */
+.cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 21px;
+  color: var(--field);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--band);
+  border: 0;
+  cursor: pointer;
+  transition: background-color 150ms ease, scale 150ms ease;
+}
+
+.cta:hover {
+  background: var(--green);
+}
+
+.cta:active {
+  scale: 0.96;
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
 /* The header. Its edges line up with the page's columns, however wide the screen is. */
 .site-header {
   position: fixed;
@@ -219,8 +249,24 @@ a:focus-visible {
   font-weight: 500;
 }
 
+/* A smaller cut of the filled button, so it sits inside the bar with room above and below. */
+.site-nav-waitlist {
+  height: 36px;
+  padding: 0 15px;
+  font-size: inherit;
+}
+
+/* Small in the bar, but a full-size target. */
+.site-nav-waitlist::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
+
+/* A phone's bar has room for the logo and one link. The hero offers both, just below. */
 @media (max-width: 719px) {
-  .site-nav-section {
+  .site-nav-section,
+  .site-nav-waitlist {
     display: none;
   }
 }
@@ -293,7 +339,7 @@ a:focus-visible {
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 24px;
+  gap: 12px;
   align-items: center;
   margin-top: 4px;
 }
@@ -788,6 +834,261 @@ figcaption {
 }
 
 /*
+ * The waitlist opens over the page from any "Join the waitlist" button. It is a piece of the dark band:
+ * the same green and the same light text, so it reads as the page asking for something.
+ */
+.waitlist-dialog {
+  width: min(640px, 100% - 2 * var(--gutter));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--gutter));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--field);
+  background: var(--band);
+  border: 0;
+}
+
+.waitlist-dialog::backdrop {
+  background: rgb(15 46 20 / 0.5);
+}
+
+/* The page holds still under the dialog, and keeps the scrollbar's width so nothing shifts sideways. */
+html:has(.waitlist-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* It rises into place. Browsers that cannot animate an element's first frame show it at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .waitlist-dialog {
+    opacity: 0;
+    translate: 0 12px;
+    transition: opacity 200ms ease, translate 200ms ease, overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  .waitlist-dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .waitlist-dialog::backdrop {
+    opacity: 0;
+    transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+
+  .waitlist-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .waitlist-dialog[open] {
+      opacity: 0;
+      translate: 0 12px;
+    }
+
+    .waitlist-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+.waitlist {
+  position: relative;
+  display: grid;
+  gap: clamp(20px, 2.2vw, 28px);
+  padding: clamp(24px, 4vw, 40px);
+}
+
+/* The heading stops short of the close button. */
+.waitlist-head {
+  display: grid;
+  gap: 12px;
+  padding-right: 36px;
+}
+
+.waitlist-head p {
+  max-width: 40ch;
+}
+
+.waitlist-close {
+  position: absolute;
+  top: clamp(10px, 2.2vw, 22px);
+  right: clamp(10px, 2.2vw, 22px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--on-ink-soft);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.waitlist-close:hover {
+  color: var(--field);
+}
+
+.waitlist-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Two fields to a row where the panel is wide enough. */
+.waitlist-fields {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 560px) {
+  .waitlist-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.field > span {
+  color: var(--on-ink-soft);
+  font-size: 14px;
+}
+
+/* The same height as the button, and never under 16px, or iOS zooms the page on focus. */
+.field input,
+.field select {
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  padding: 0 14px;
+  color: var(--field);
+  font: inherit;
+  background-color: rgb(245 248 246 / 0.09);
+  border: 0;
+  appearance: none;
+  transition: background-color 150ms ease;
+}
+
+.field select {
+  padding-right: 40px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f5f8f6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+}
+
+/* A list that opens on the page's own colours, where the browser draws one of its own. */
+.field option {
+  color: var(--ink);
+  background: var(--field);
+}
+
+.field input:hover,
+.field select:hover,
+.field input:focus-visible,
+.field select:focus-visible {
+  background-color: rgb(245 248 246 / 0.14);
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.waitlist-submit:focus-visible,
+.waitlist-close:focus-visible,
+.waitlist-dialog a:focus-visible {
+  outline: 2px solid var(--field);
+  outline-offset: 2px;
+}
+
+.waitlist-close:focus-visible {
+  outline-offset: -6px;
+}
+
+/* A browser's own autofill paints a pale field with dark text. This keeps the panel's colours. */
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--field);
+  caret-color: var(--field);
+  box-shadow: inset 0 0 0 100px #1e562c;
+}
+
+/* Only scripts fill this in. It is out of sight and out of the tab order. */
+.waitlist-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.waitlist-send {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+/* Beside a field, the button starts where that field's box starts: one label line and its gap down. */
+@media (min-width: 560px) {
+  .waitlist-send {
+    margin-top: 27px;
+  }
+}
+
+/* The filled button again, in the panel's colours. */
+.waitlist-submit {
+  height: 46px;
+  padding: 0 21px;
+  color: var(--band);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--field);
+  border: 0;
+  cursor: pointer;
+  transition: background-color 150ms ease, scale 150ms ease;
+}
+
+.waitlist-submit:hover {
+  background: var(--on-ink-soft);
+}
+
+.waitlist-submit:active {
+  scale: 0.96;
+}
+
+.waitlist-submit:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.waitlist-note {
+  flex: 1 1 18ch;
+  color: var(--on-ink-soft);
+  font-size: 14px;
+}
+
+.waitlist-note a {
+  color: var(--field);
+}
+
+.waitlist-done {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+  font-weight: 500;
+}
+
+/*
  * Every rounded corner on the site is G2. The curve is |x|^4 + |y|^4 = 1, whose curvature falls to zero
  * where it meets a straight edge, which a circular fillet cannot do. Chromium draws it with corner-shape.
  * Other browsers get the same curve as a mask, so no plain border-radius is left anywhere.
@@ -799,8 +1100,20 @@ figcaption {
   --g2: 6px;
 }
 
-.button {
+.button,
+.cta,
+.field input,
+.field select,
+.waitlist-submit {
   --g2: 11px;
+}
+
+.site-nav-waitlist {
+  --g2: 9px;
+}
+
+.waitlist-dialog {
+  --g2: 16px;
 }
 
 @supports (corner-shape: squircle) {
@@ -808,7 +1121,12 @@ figcaption {
   .compare-shot img,
   .research-photo img,
   .person img,
-  .button {
+  .button,
+  .cta,
+  .field input,
+  .field select,
+  .waitlist-submit,
+  .waitlist-dialog {
     border-radius: var(--g2);
     corner-shape: squircle;
   }
@@ -823,7 +1141,12 @@ figcaption {
   .walkthrough-media video,
   .compare-shot img,
   .research-photo img,
-  .person img {
+  .person img,
+  .cta,
+  .field input,
+  .field select,
+  .waitlist-submit,
+  .waitlist-dialog {
     --g2-mask: var(--g2-tl) 0 0 / var(--g2) var(--g2) no-repeat, var(--g2-tr) 100% 0 / var(--g2) var(--g2) no-repeat,
       var(--g2-bl) 0 100% / var(--g2) var(--g2) no-repeat, var(--g2-br) 100% 100% / var(--g2) var(--g2) no-repeat,
       linear-gradient(#000 0 0) center / calc(100% - 2 * var(--g2) + 1px) 100% no-repeat,
@@ -835,6 +1158,21 @@ figcaption {
   /* A mask would clip a ring drawn outside the element, so the ring moves inside. */
   .walkthrough-media video:focus-visible {
     outline-offset: -3px;
+  }
+
+  .field input:focus-visible,
+  .field select:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .cta:focus-visible {
+    outline-color: var(--field);
+    outline-offset: -5px;
+  }
+
+  .waitlist-submit:focus-visible {
+    outline-color: var(--band);
+    outline-offset: -5px;
   }
 
   /* The button's thin border, drawn as the same curve. A real border cannot follow it in these browsers. */
