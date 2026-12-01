@@ -9,7 +9,10 @@ import { ENDPOINT, INTERESTS, LIMITS, ROLES } from "../../app/waitlist-fields";
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   DB: {
-    prepare(sql: string): { bind(...values: unknown[]): { first<Row>(): Promise<Row | null> } };
+    prepare(sql: string): {
+      first<Row>(): Promise<Row | null>;
+      bind(...values: unknown[]): { first<Row>(): Promise<Row | null> };
+    };
   };
   // The email for each new sign-up needs all three. Without any one of them, none is sent.
   /** The send_email binding, to Cloudflare's Email Sending. */
@@ -40,17 +43,21 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Stricter than EMAIL: an address plain enough to stand in a mail header as it is. */
 const HEADER_SAFE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
-/** The email about one new person. What they typed is only ever in the subject and the body. */
-function note(entry: Entry, from: string, to: string, when: string): Note {
+/**
+ * The email about one new person. What they typed is only ever in the subject and the body. The total
+ * is how many people are on the list with this one, and stands in brackets beside the name.
+ */
+function note(entry: Entry, total: number | null, from: string, to: string, when: string): Note {
+  const count = total === null ? "" : ` (${total} total)`;
   return {
     to,
     from: { email: from, name: "Veridien waitlist" },
     // A reply goes to the person, where their address is plain enough to be a header.
     ...(HEADER_SAFE.test(entry.email) ? { replyTo: entry.email } : {}),
     // One line, whatever was typed: no control characters reach the subject.
-    subject: `Waitlist: ${entry.name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim()}`,
+    subject: `Waitlist: ${entry.name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim()}${count}`,
     text: [
-      `Name: ${entry.name}`,
+      `Name: ${entry.name}${count}`,
       `Email: ${entry.email}`,
       `Hospital or program: ${entry.organization || "(not given)"}`,
       `Role: ${entry.role || "(not given)"}`,
@@ -66,7 +73,11 @@ function note(entry: Entry, from: string, to: string, when: string): Note {
 async function notify(env: Env, entry: Entry, when: string) {
   if (!env.NOTIFY || !env.NOTIFY_TO || !env.NOTIFY_FROM) return;
   try {
-    await env.NOTIFY.send(note(entry, env.NOTIFY_FROM, env.NOTIFY_TO, when));
+    // Counted after this person's row is in. The email still goes if the count cannot be read.
+    const counted = await env.DB.prepare("SELECT COUNT(*) AS total FROM waitlist")
+      .first<{ total: number }>()
+      .catch(() => null);
+    await env.NOTIFY.send(note(entry, counted?.total ?? null, env.NOTIFY_FROM, env.NOTIFY_TO, when));
   } catch (error) {
     // Cloudflare's error code and message, and never the person's details: logs are not where the list lives.
     const code = typeof error === "object" && error !== null && "code" in error ? error.code : "no code";

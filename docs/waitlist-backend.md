@@ -72,7 +72,7 @@ Add `--json` to save the output.
 
 ## The email for each new sign-up
 
-`worker.ts` emails the team when a row is new, never for a repeat sign-up or the trap. The subject is "Waitlist: " and the person's name, the body is their answers, and a reply goes to the person. The answer to the form does not wait for it, and a sign-up is stored even if the email fails.
+`worker.ts` emails the team when a row is new, never for a repeat sign-up or the trap. The subject is "Waitlist: ", the person's name and, in brackets, how many people are on the list with them, as in "Waitlist: Ada Lovelace (12 total)". The body is their answers, and a reply goes to the person. The answer to the form does not wait for it, and a sign-up is stored even if the email fails.
 
 It is made of four things, and sends nothing if any one is missing:
 
@@ -93,7 +93,9 @@ If an email does not come:
 - The Worker's Observability tab shows a line starting `waitlist: the sign-up email was not sent:` with Cloudflare's error code when a send fails.
 - With neither, one of the four things above is missing: the Worker then stores the row and says nothing.
 
-Each run of the check against the live site signs up two new made-up people, so it sends two emails with the subject "Waitlist: Waitlist Check".
+Each run of the check against the live site signs up two new made-up people, so it sends two emails with the subject "Waitlist: Waitlist Check". Their rows count toward the total until they are deleted.
+
+The total is the number of rows in the table. To start it again from nothing, empty the table: `DELETE FROM waitlist;` in the database's console. That deletes the list itself, so save it first if anyone real is on it.
 
 ## Checks after any change
 
