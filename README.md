@@ -32,6 +32,8 @@ npx wrangler deploy --assets=./build/client --name=broad-surf-8ea7 --compatibili
 
 It deploys `build/client`, not the repository root: the root has no `index.html`. The build log is under the Worker's Deployments tab in the Cloudflare dashboard.
 
+`wrangler.jsonc` adds the waitlist's Worker script and its database to the same deploy. The command's flags agree with that file.
+
 `public/_redirects` sends the old site's page URLs to the matching sections.
 
 ## Files
@@ -47,7 +49,7 @@ It deploys `build/client`, not the repository root: the root has no `index.html`
 - `app/sections.tsx`: the platform, research, people and partner sections
 - `app/glide.ts`: smooth scrolling to a section, which falls back to a plain jump
 - `app/waitlist.tsx`: the waitlist dialog and its form; `app/waitlist-fields.ts`: what it asks; `app/select.tsx`: its dropdowns
-- `backend/cloudflare/`: the reference backend for the waitlist, not deployed yet
+- `backend/cloudflare/`: the waitlist's backend; `wrangler.jsonc`: the Worker's settings
 - `scripts/check-waitlist.mjs`: tests a waitlist backend against its contract
 - `public/`: files served as they are
 
@@ -55,7 +57,7 @@ The previous static site is on `main`.
 
 ## Waitlist
 
-The "Join the waitlist" buttons open a form in a dialog. It is live, but nothing stores what it sends yet: until a backend is switched on, a sign-up ends in a link that emails the same answers to us. [docs/waitlist-backend.md](docs/waitlist-backend.md) has the contract, the steps to switch the backend on, and the check that says when it is done.
+The "Join the waitlist" buttons open a form in a dialog. A sign-up is stored in a Cloudflare D1 database by a small Worker script, `backend/cloudflare/worker.ts`, which the same deploy puts in front of `/api/waitlist`. [docs/waitlist-backend.md](docs/waitlist-backend.md) has the contract, how to read the list, the check to run after any change, and the steps left to switch on the email to the team for each new sign-up.
 
 ## Logo
 

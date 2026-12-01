@@ -5,6 +5,10 @@
   "main": "backend/cloudflare/worker.ts",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./build/client", "binding": "ASSETS" },
+  // Errors the Worker logs, such as a sign-up email that was not sent, show under the Worker's Logs.
+  "observability": { "enabled": true },
+  // Where the email about each new sign-up comes from. Who gets it is the secret NOTIFY_TO.
+  "vars": { "NOTIFY_FROM": "waitlist@notify.veridienlabs.org" },
   "d1_databases": [
     {
       "binding": "DB",
