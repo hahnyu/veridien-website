@@ -96,68 +96,72 @@ export function WaitlistDialog({ contact }: { contact: string }) {
       onClick={release}
     >
       <div className="waitlist">
-        <div className="waitlist-head">
-          <h2 id="waitlist-title">Join the waitlist</h2>
-          <p>Be the first to hear when the trainer is ready for your program.</p>
-        </div>
+        {/* Once the sign-up is stored, the thanks is all the panel says: it takes the title's place. */}
         {status === "done" && entry ? (
-          <div className="waitlist-done">
-            <p role="status">You’re on the list. We’ll write to {entry.email} when there’s news.</p>
+          <div className="waitlist-done" role="status">
+            <h2 id="waitlist-title">Thanks for your interest.</h2>
+            <p>We’ll write to {entry.email} when there’s news.</p>
             <button className="waitlist-submit" type="button" onClick={close}>
               Done
             </button>
           </div>
         ) : (
-          <form className="waitlist-fields" action={ENDPOINT} method="post" onSubmit={submit}>
-            <label className="field">
-              <span>Name</span>
-              <input name="name" type="text" autoComplete="name" required maxLength={LIMITS.name} />
-            </label>
-            <label className="field">
-              <span>Email</span>
-              <input
-                name="email"
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                spellCheck={false}
-                required
-                maxLength={LIMITS.email}
-              />
-            </label>
-            <label className="field">
-              <span>Hospital or program</span>
-              <input
-                name="organization"
-                type="text"
-                autoComplete="organization"
-                maxLength={LIMITS.organization}
-              />
-            </label>
-            <Select name="role" label="Role" options={ROLES} />
-            <Select name="interest" label="Interested in" options={INTERESTS} />
-            <label className="waitlist-trap" aria-hidden="true">
-              Website
-              <input name="website" type="text" tabIndex={-1} autoComplete="off" />
-            </label>
-            <div className="waitlist-send">
-              <button className="waitlist-submit" type="submit" disabled={status === "sending"}>
-                {status === "sending" ? "Joining…" : "Join the waitlist"}
-              </button>
-              <p className="waitlist-note" role={status === "error" ? "alert" : undefined}>
-                {status === "error" && entry ? (
-                  <>
-                    That didn’t go through.{" "}
-                    <a className="partner-mail" href={mailto(contact, entry)}>
-                      Send it by email
-                    </a>
-                  </>
-                ) : (
-                  "We’ll only use this to contact you about Veridien."
-                )}
-              </p>
+          <>
+            <div className="waitlist-head">
+              <h2 id="waitlist-title">Join the waitlist</h2>
+              <p>Be the first to hear when the trainer is ready for your program.</p>
             </div>
-          </form>
+            <form className="waitlist-fields" action={ENDPOINT} method="post" onSubmit={submit}>
+              <label className="field">
+                <span>Name</span>
+                <input name="name" type="text" autoComplete="name" required maxLength={LIMITS.name} />
+              </label>
+              <label className="field">
+                <span>Email</span>
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  spellCheck={false}
+                  required
+                  maxLength={LIMITS.email}
+                />
+              </label>
+              <label className="field">
+                <span>Hospital or program</span>
+                <input
+                  name="organization"
+                  type="text"
+                  autoComplete="organization"
+                  maxLength={LIMITS.organization}
+                />
+              </label>
+              <Select name="role" label="Role" options={ROLES} />
+              <Select name="interest" label="Interested in" options={INTERESTS} />
+              <label className="waitlist-trap" aria-hidden="true">
+                Website
+                <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+              </label>
+              <div className="waitlist-send">
+                <button className="waitlist-submit" type="submit" disabled={status === "sending"}>
+                  {status === "sending" ? "Joining…" : "Join the waitlist"}
+                </button>
+                <p className="waitlist-note" role={status === "error" ? "alert" : undefined}>
+                  {status === "error" && entry ? (
+                    <>
+                      That didn’t go through.{" "}
+                      <a className="partner-mail" href={mailto(contact, entry)}>
+                        Send it by email
+                      </a>
+                    </>
+                  ) : (
+                    "We’ll only use this to contact you about Veridien."
+                  )}
+                </p>
+              </div>
+            </form>
+          </>
         )}
         {/* Last in the panel, so the dialog opens with the first field focused, not this. */}
         <button className="waitlist-close" type="button" aria-label="Close" onClick={close}>

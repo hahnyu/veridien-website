@@ -158,4 +158,5 @@ On 2026-12-01:
 - **Live:** the check, 15 of 15 against https://veridienlabs.org. The table afterwards held one row per address, the repeat sign-up updated in place, and no row for the trap. A sign-up typed into the dialog in a browser showed "You're on the list" and was stored, with the address in lower case. The site, its files and the old pages' redirects still answer as before, on both hosts.
 - **Live, the email:** a new sign-up appeared in Email Sending's activity log as delivered to the team's inbox. The same person signing up again, and the check's trap, sent nothing.
 - **Locally, with wrangler 4.169.1:** the same check, 15 of 15, and 0 of 15 against a site with no backend. Five new sign-ups made five emails, with none for a repeat or the trap, including one with a name beyond plain ASCII.
-- **Not tested:** how the email looks in the inbox, and whether a mail provider files it as spam.
+- **In the inbox:** the test emails arrived in the team's Gmail inbox, not in spam, as the team confirmed.
+- **Not tested:** how other mail providers file it, if who gets it ever changes.

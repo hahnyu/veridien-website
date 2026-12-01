@@ -850,8 +850,11 @@ figcaption {
   border: 0;
 }
 
+/* Frosted, not dimmed: the page blurs behind a thin veil of its own colour, with no tint of the panel's green. */
 .waitlist-dialog::backdrop {
-  background: rgb(15 46 20 / 0.5);
+  background: rgb(245 248 246 / 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 /* The page holds still under the dialog, and keeps the scrollbar's width so nothing shifts sideways. */
@@ -1141,11 +1144,19 @@ html:has(.waitlist-dialog[open]) {
   color: var(--field);
 }
 
+/* The thanks, in the title's place. Like the title, it stops short of the close button. */
 .waitlist-done {
   display: grid;
-  gap: 20px;
+  gap: 12px;
   justify-items: start;
-  font-weight: 500;
+}
+
+.waitlist-done h2 {
+  padding-right: 36px;
+}
+
+.waitlist-done .waitlist-submit {
+  margin-top: 12px;
 }
 
 /*
