@@ -3,7 +3,6 @@
  * for each new person. wrangler.jsonc deploys it in front of the site's static files.
  * docs/waitlist-backend.md is the guide, and scripts/check-waitlist.mjs tests it against the contract.
  */
-import { EmailMessage } from "cloudflare:email";
 import { ENDPOINT, INTERESTS, LIMITS, ROLES } from "../../app/waitlist-fields";
 
 /** What Cloudflare hands this Worker, typed just far enough to call it. */
@@ -13,8 +12,8 @@ interface Env {
     prepare(sql: string): { bind(...values: unknown[]): { first<Row>(): Promise<Row | null> } };
   };
   // The email for each new sign-up needs all three. Without any one of them, none is sent.
-  /** The send_email binding. */
-  NOTIFY?: { send(message: EmailMessage): Promise<void> };
+  /** The send_email binding, to Cloudflare's Email Sending. */
+  NOTIFY?: { send(message: Note): Promise<{ messageId: string }> };
   /** Who is told. A secret set in the dashboard, so the address is not in this public repository. */
   NOTIFY_TO?: string;
   /** The address it comes from, on the domain set up for sending. */
@@ -27,73 +26,51 @@ interface Context {
 
 type Entry = { name: string; email: string; organization: string; role: string; interest: string };
 
+/** An email as Cloudflare's binding takes it. Cloudflare builds the message, headers and encoding. */
+type Note = {
+  to: string;
+  from: { email: string; name: string };
+  replyTo?: string;
+  subject: string;
+  text: string;
+};
+
 const MAX_BYTES = 4096;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Stricter than EMAIL: an address plain enough to stand in a mail header as it is. */
 const HEADER_SAFE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
-function base64(text: string) {
-  let bytes = "";
-  for (const byte of new TextEncoder().encode(text)) bytes += String.fromCharCode(byte);
-  return btoa(bytes);
-}
-
-/**
- * Any text as a mail header's value. Control characters go, so nothing typed into the form can start
- * a header of its own, and text beyond plain ASCII becomes RFC 2047 encoded words.
- */
-function headerText(text: string) {
-  const clean = text.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
-  if (/^[\x20-\x7e]*$/.test(clean)) return clean;
-  const words: string[] = [];
-  let word = "";
-  for (const character of clean) {
-    if (new TextEncoder().encode(word + character).length > 45) {
-      words.push(word);
-      word = "";
-    }
-    word += character;
-  }
-  if (word) words.push(word);
-  return words.map((part) => `=?UTF-8?B?${base64(part)}?=`).join("\r\n ");
-}
-
-/** The email as it goes on the wire. What the person typed is only ever in the subject and the body. */
-function note(entry: Entry, from: string, to: string, when: string) {
-  const body = [
-    `Name: ${entry.name}`,
-    `Email: ${entry.email}`,
-    `Hospital or program: ${entry.organization || "(not given)"}`,
-    `Role: ${entry.role || "(not given)"}`,
-    `Interested in: ${entry.interest || "(not given)"}`,
-    `Signed up: ${when} (UTC)`,
-    "",
-    "Sent by the waitlist form on veridienlabs.org.",
-  ].join("\r\n");
-  const headers = [
-    `From: Veridien waitlist <${from}>`,
-    `To: ${to}`,
+/** The email about one new person. What they typed is only ever in the subject and the body. */
+function note(entry: Entry, from: string, to: string, when: string): Note {
+  return {
+    to,
+    from: { email: from, name: "Veridien waitlist" },
     // A reply goes to the person, where their address is plain enough to be a header.
-    ...(HEADER_SAFE.test(entry.email) ? [`Reply-To: ${entry.email}`] : []),
-    `Subject: ${headerText(`Waitlist: ${entry.name}`)}`,
-    `Message-ID: <${crypto.randomUUID()}@${from.split("@")[1]}>`,
-    `Date: ${new Date(when).toUTCString().replace("GMT", "+0000")}`,
-    "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=utf-8",
-    "Content-Transfer-Encoding: base64",
-  ];
-  return `${headers.join("\r\n")}\r\n\r\n${base64(body).replace(/.{76}/g, "$&\r\n")}\r\n`;
+    ...(HEADER_SAFE.test(entry.email) ? { replyTo: entry.email } : {}),
+    // One line, whatever was typed: no control characters reach the subject.
+    subject: `Waitlist: ${entry.name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim()}`,
+    text: [
+      `Name: ${entry.name}`,
+      `Email: ${entry.email}`,
+      `Hospital or program: ${entry.organization || "(not given)"}`,
+      `Role: ${entry.role || "(not given)"}`,
+      `Interested in: ${entry.interest || "(not given)"}`,
+      `Signed up: ${when} (UTC)`,
+      "",
+      "Sent by the waitlist form on veridienlabs.org.",
+    ].join("\n"),
+  };
 }
 
 /** Tells the team about a new person. The row is already stored, so a failure here is only logged. */
 async function notify(env: Env, entry: Entry, when: string) {
   if (!env.NOTIFY || !env.NOTIFY_TO || !env.NOTIFY_FROM) return;
   try {
-    const raw = note(entry, env.NOTIFY_FROM, env.NOTIFY_TO, when);
-    await env.NOTIFY.send(new EmailMessage(env.NOTIFY_FROM, env.NOTIFY_TO, raw));
+    await env.NOTIFY.send(note(entry, env.NOTIFY_FROM, env.NOTIFY_TO, when));
   } catch (error) {
-    // Never the person's details: logs are not where the list lives.
-    console.error("waitlist: the sign-up email was not sent:", error instanceof Error ? error.message : error);
+    // Cloudflare's error code and message, and never the person's details: logs are not where the list lives.
+    const code = typeof error === "object" && error !== null && "code" in error ? error.code : "no code";
+    console.error("waitlist: the sign-up email was not sent:", code, error instanceof Error ? error.message : "");
   }
 }
 
