@@ -5,7 +5,7 @@ For whoever works on it next, a person or an agent. Read all of it first.
 ## Where things stand
 
 - **The form and its backend are live** (since 2026-12-01). A sign-up on veridienlabs.org is stored as one row in the Cloudflare D1 database `veridien-waitlist`.
-- **The email to the team for each new sign-up is written and tested locally, but not switched on.** [Switching the email on](#switching-the-email-on) lists the four things left. Until then the Worker stores the row and sends nothing.
+- **The team gets an email for each new sign-up** (since 2026-12-01), sent by Cloudflare's Email Sending. [The email for each new sign-up](#the-email-for-each-new-sign-up) says how it is set up and how to change who gets it.
 - Pushing `main` deploys the live site and this backend with it. After any change here, run [the checks](#checks-after-any-change).
 
 ## The pieces
@@ -70,24 +70,30 @@ npx wrangler d1 execute veridien-waitlist --remote --command "SELECT interest, C
 
 Add `--json` to save the output.
 
-## Switching the email on
+## The email for each new sign-up
 
-`worker.ts` emails the team when a row is new, never for a repeat sign-up or the trap. The subject is "Waitlist: " and the person's name, the body is their answers, and a reply goes to the person. It needs three things from Cloudflare and sends nothing until all three are there: the binding `NOTIFY`, the secret `NOTIFY_TO`, and the variable `NOTIFY_FROM`, which is already in `wrangler.jsonc`.
+`worker.ts` emails the team when a row is new, never for a repeat sign-up or the trap. The subject is "Waitlist: " and the person's name, the body is their answers, and a reply goes to the person. The answer to the form does not wait for it, and a sign-up is stored even if the email fails.
 
-**Do not turn on Email Routing for veridienlabs.org itself.** The domain's mail is on Zoho, and Email Routing would replace its mail records. Everything below stays on the subdomain `notify.veridienlabs.org`.
+It is made of four things, and sends nothing if any one is missing:
 
-1. Email Service, Email Sending, Onboard Domain: zone `veridienlabs.org`, subdomain `notify`. It adds six records, all under `notify.veridienlabs.org` (three MX and an SPF record on `cf-bounce.notify`, a DKIM key, and a DMARC record), and touches nothing on the main domain.
-2. Email Service, Email Routing, Destination addresses: add the team's inbox. Cloudflare emails it a link, and its owner has to click it. On the free plan a Worker may send only to verified addresses, and those are free.
-3. Workers & Pages, `broad-surf-8ea7`, Settings, Variables and secrets: add `NOTIFY_TO` as a **Secret**, holding that same address. A secret survives deploys, and keeps the address out of this public repository.
-4. In `wrangler.jsonc`, beside `d1_databases`, add the binding, then push:
+| What | Where it lives |
+|---|---|
+| Email Sending on `notify.veridienlabs.org` | Cloudflare dashboard: Email Service, Email Sending. It owns six DNS records, all under `notify.veridienlabs.org`: three MX and an SPF record on `cf-bounce.notify`, a DKIM key, and a DMARC record. |
+| The team's inbox as a verified destination address | Cloudflare dashboard: Email Service, Email Routing, Destination addresses. On the free plan a Worker may send only to verified addresses, and those are free. |
+| The secret `NOTIFY_TO`, holding that address | Cloudflare dashboard: Workers & Pages, `broad-surf-8ea7`, Settings, Variables and secrets. A secret survives deploys and keeps the address out of this public repository. |
+| The binding `NOTIFY` and the variable `NOTIFY_FROM` | `wrangler.jsonc`. |
 
-   ```jsonc
-   "send_email": [{ "name": "NOTIFY" }],
-   ```
+**Do not turn on Email Routing for veridienlabs.org itself.** The domain's mail is on Zoho, and Email Routing would replace its mail records. Only its list of destination addresses is used here, and that changes no records.
 
-Then sign up once on the live page with a new address and look in the inbox. If nothing comes, the Worker's Logs show a line starting `waitlist: the sign-up email was not sent:` and the reason.
+To change who gets the email: add the new address as a destination address, have its owner click the link Cloudflare sends, then edit the secret `NOTIFY_TO`. Nothing in this repository changes.
 
-Each run of the check against the live site signs up two new made-up people, so it sends two emails.
+If an email does not come:
+
+- Email Service, Email Sending, `notify.veridienlabs.org`, Activity log lists every email with its result. It can lag by two minutes.
+- The Worker's Observability tab shows a line starting `waitlist: the sign-up email was not sent:` with Cloudflare's error code when a send fails.
+- With neither, one of the four things above is missing: the Worker then stores the row and says nothing.
+
+Each run of the check against the live site signs up two new made-up people, so it sends two emails with the subject "Waitlist: Waitlist Check".
 
 ## Checks after any change
 
@@ -100,7 +106,7 @@ Each run of the check against the live site signs up two new made-up people, so 
    node scripts/check-waitlist.mjs http://localhost:8787
    ```
 
-   The last one, in a second terminal, must end with `15 of 15 passed.` To try the email locally, add the `send_email` binding and a file `.dev.vars` holding `NOTIFY_TO=someone@example.com`. `wrangler dev` then writes each email to a file and prints its path.
+   The last one, in a second terminal, must end with `15 of 15 passed.` To see the emails locally, add a file `.dev.vars` holding `NOTIFY_TO=someone@example.com`. `wrangler dev` sends nothing: it prints each email and writes its text to a file.
 
 2. After the deploy:
 
@@ -150,5 +156,6 @@ The lists and limits change in `app/waitlist-fields.ts` alone. A new field touch
 On 2026-12-01:
 
 - **Live:** the check, 15 of 15 against https://veridienlabs.org. The table afterwards held one row per address, the repeat sign-up updated in place, and no row for the trap. A sign-up typed into the dialog in a browser showed "You're on the list" and was stored, with the address in lower case. The site, its files and the old pages' redirects still answer as before, on both hosts.
-- **Locally, with wrangler 4.169.1:** the same check, 15 of 15, and 0 of 15 against a site with no backend. With the email binding on, three new sign-ups wrote three emails, with none for a repeat or the trap; Python's mail parser read each with no defects, including one with a name beyond plain ASCII.
-- **Not tested:** a real email. Cloudflare's Email Sending has not been activated for the domain, so nothing has been sent.
+- **Live, the email:** a new sign-up appeared in Email Sending's activity log as delivered to the team's inbox. The same person signing up again, and the check's trap, sent nothing.
+- **Locally, with wrangler 4.169.1:** the same check, 15 of 15, and 0 of 15 against a site with no backend. Five new sign-ups made five emails, with none for a repeat or the trap, including one with a name beyond plain ASCII.
+- **Not tested:** how the email looks in the inbox, and whether a mail provider files it as spam.

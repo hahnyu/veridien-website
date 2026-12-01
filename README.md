@@ -57,7 +57,7 @@ The previous static site is on `main`.
 
 ## Waitlist
 
-The "Join the waitlist" buttons open a form in a dialog. A sign-up is stored in a Cloudflare D1 database by a small Worker script, `backend/cloudflare/worker.ts`, which the same deploy puts in front of `/api/waitlist`. [docs/waitlist-backend.md](docs/waitlist-backend.md) has the contract, how to read the list, the check to run after any change, and the steps left to switch on the email to the team for each new sign-up.
+The "Join the waitlist" buttons open a form in a dialog. A sign-up is stored in a Cloudflare D1 database by a small Worker script, `backend/cloudflare/worker.ts`, which the same deploy puts in front of `/api/waitlist`. The team gets an email for each new one. [docs/waitlist-backend.md](docs/waitlist-backend.md) has the contract, how to read the list, how the email is set up, and the check to run after any change.
 
 ## Logo
 
