@@ -46,9 +46,16 @@ It deploys `build/client`, not the repository root: the root has no `index.html`
 - `app/compare.tsx`: the three comparison images
 - `app/sections.tsx`: the platform, research, people and partner sections
 - `app/glide.ts`: smooth scrolling to a section, which falls back to a plain jump
+- `app/waitlist.tsx`: the waitlist dialog and its form; `app/waitlist-fields.ts`: what it asks
+- `backend/cloudflare/`: the reference backend for the waitlist, not deployed yet
+- `scripts/check-waitlist.mjs`: tests a waitlist backend against its contract
 - `public/`: files served as they are
 
 The previous static site is on `main`.
+
+## Waitlist
+
+The "Join the waitlist" buttons open a form in a dialog. It lives on the `waitlist` branch and must stay off `main` until a backend stores what it sends. [docs/waitlist-backend.md](docs/waitlist-backend.md) has the contract, the steps to switch the backend on, and the check that says when it is done.
 
 ## Logo
 

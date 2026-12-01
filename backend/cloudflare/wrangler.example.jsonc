@@ -1,0 +1,15 @@
+// The Worker's settings once the waitlist backend is on. docs/waitlist-backend.md says when to copy
+// this to ./wrangler.jsonc at the repository root, and where the database id comes from.
+{
+  "name": "broad-surf-8ea7",
+  "main": "backend/cloudflare/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./build/client", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "veridien-waitlist",
+      "database_id": "REPLACE_WITH_THE_ID_PRINTED_BY_wrangler_d1_create"
+    }
+  ]
+}
