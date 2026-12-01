@@ -1,0 +1,15 @@
+// The Worker that serves veridienlabs.org: the built site as static files, and the waitlist backend in
+// front of /api/waitlist. docs/waitlist-backend.md explains each part. The database id is not a secret.
+{
+  "name": "broad-surf-8ea7",
+  "main": "backend/cloudflare/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./build/client", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "veridien-waitlist",
+      "database_id": "883ae10b-eb2f-4d21-b8b7-9cca6f43d5e6"
+    }
+  ]
+}
