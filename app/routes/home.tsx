@@ -17,9 +17,14 @@ export const meta: Route.MetaFunction = () => [
   { property: "og:description", content: DESCRIPTION },
   { property: "og:type", content: "website" },
   { property: "og:url", content: "https://veridienlabs.org/" },
-  { property: "og:image", content: "https://veridienlabs.org/og.jpg" },
+  { property: "og:image", content: "https://veridienlabs.org/og-lab.jpg" },
   { property: "og:image:width", content: "1200" },
   { property: "og:image:height", content: "630" },
+  {
+    property: "og:image:alt",
+    content:
+      "Gloved hands in lab coats work instruments through the Veridien dome simulator. A laptop beside it shows the laparoscope's view of a sutured hydrogel uterus.",
+  },
   { name: "twitter:card", content: "summary_large_image" },
 ];
 

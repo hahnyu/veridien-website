@@ -62,35 +62,37 @@ export function HeroVideo({ label, children }: { label: string; children: ReactN
 
   return (
     <section className="banner">
-      <div className="banner-copy">{children}</div>
-      <div className="banner-media">
-        <video
-          ref={ref}
-          muted
-          loop
-          playsInline
-          preload="none"
-          width={1920}
-          height={1080}
-          aria-label={label}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-        >
-          <source media={PORTRAIT} src="/video/hero-phone.mp4" type="video/mp4" />
-          <source src="/video/hero.mp4" type="video/mp4" />
-        </video>
-        {ready && (
-          <button
-            type="button"
-            className="banner-pause"
-            aria-label={playing ? "Pause the video" : "Play the video"}
-            onClick={toggle}
+      <div className="banner-panel">
+        <div className="banner-copy">{children}</div>
+        <div className="banner-media">
+          <video
+            ref={ref}
+            muted
+            loop
+            playsInline
+            preload="none"
+            width={1920}
+            height={1080}
+            aria-label={label}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
           >
-            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-              {playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M5 3l8 5-8 5z" />}
-            </svg>
-          </button>
-        )}
+            <source media={PORTRAIT} src="/video/hero-phone.mp4" type="video/mp4" />
+            <source src="/video/hero.mp4" type="video/mp4" />
+          </video>
+          {ready && (
+            <button
+              type="button"
+              className="banner-pause"
+              aria-label={playing ? "Pause the video" : "Play the video"}
+              onClick={toggle}
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                {playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M5 3l8 5-8 5z" />}
+              </svg>
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );
