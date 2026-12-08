@@ -263,7 +263,7 @@ a:focus-visible {
   inset: -5px 0;
 }
 
-/* A phone's bar has room for the logo and one link. The hero offers both, just below. */
+/* A phone's bar has room for the logo and one link. The banner offers both, just below. */
 @media (max-width: 719px) {
   .site-nav-section,
   .site-nav-waitlist {
@@ -430,6 +430,193 @@ a:focus-visible {
   .hero {
     height: 100vh;
     height: 100dvh;
+  }
+}
+
+/*
+ * The banner: one loop of the simulator in use, under the header and inside the page's gutters. Its
+ * poster is drawn here, so it shows before any script has run and stays when nothing should move. On a
+ * wide screen the headline stands on the footage, over a scrim dark enough for it on every frame
+ * (contrast judge). On a portrait screen the headline stands above a 4:3 cut of the same loop.
+ */
+.banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--header) max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
+}
+
+.banner + .section {
+  padding-top: var(--section);
+}
+
+.banner-media {
+  position: relative;
+  overflow: hidden;
+  background: #0b0f12 url("/video/hero.jpg") 50% 60% / cover no-repeat;
+}
+
+.banner-media video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.4vh, 28px);
+}
+
+/* Each sentence starts its own line. */
+.banner-copy h1 span {
+  display: block;
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.banner-pause {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--field);
+  background: rgb(8 14 10 / 0.55);
+  border: 0;
+  cursor: pointer;
+  transition: background-color 150ms ease, scale 150ms ease;
+}
+
+.banner-pause:hover {
+  background: rgb(8 14 10 / 0.8);
+}
+
+.banner-pause:active {
+  scale: 0.96;
+}
+
+.banner-pause:focus-visible {
+  outline: 2px solid var(--field);
+  outline-offset: -5px;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .banner-media,
+  .banner-copy {
+    grid-area: 1 / 1;
+  }
+
+  /* As tall as the screen allows under the header, with a strip of the page left below, and never taller than the footage's own 16:9. */
+  .banner-media {
+    height: min(100vh - var(--header) - var(--gutter), (min(100vw, var(--page) + 2 * var(--gutter)) - 2 * var(--gutter)) * 9 / 16);
+    height: min(100svh - var(--header) - var(--gutter), (min(100vw, var(--page) + 2 * var(--gutter)) - 2 * var(--gutter)) * 9 / 16);
+    min-height: 260px;
+  }
+
+  .banner-media::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background:
+      linear-gradient(to top, rgb(5 10 7 / 0.82), rgb(5 10 7 / 0.5) 36%, rgb(5 10 7 / 0) 70%),
+      linear-gradient(to right, rgb(5 10 7 / 0.4), rgb(5 10 7 / 0) 60%),
+      linear-gradient(to bottom, rgb(5 10 7 / 0.34), rgb(5 10 7 / 0) 26%);
+    pointer-events: none;
+  }
+
+  .banner-copy {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    justify-self: start;
+    padding: clamp(20px, 3.2vw, 48px);
+    color: var(--field);
+  }
+
+  /* Scales with the panel, so the headline breaks into the same three lines on every wide screen. */
+  .banner-copy h1 {
+    max-width: 12.6em;
+    font-size: min(var(--h1), 4.6vw);
+  }
+
+  /* On the footage the two buttons take the page's light colour: the outline one drawn in it, the filled one filled with it. */
+  .banner-copy .button {
+    color: var(--field);
+  }
+
+  .banner-copy .button:hover {
+    color: var(--on-ink-soft);
+  }
+
+  .banner-copy .cta {
+    color: var(--band);
+    background: var(--field);
+  }
+
+  .banner-copy .cta:hover {
+    background: var(--on-ink-soft);
+  }
+
+  .banner-copy .button:focus-visible,
+  .banner-copy .cta:focus-visible {
+    outline-color: var(--field);
+  }
+}
+
+/* A phone on its side. The panel is short, so the headline reaches the laptop's screen and the scrim goes higher. */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .banner-media::after {
+    background:
+      linear-gradient(to top, rgb(5 10 7 / 0.88), rgb(5 10 7 / 0.74) 62%, rgb(5 10 7 / 0.2)),
+      linear-gradient(to right, rgb(5 10 7 / 0.45), rgb(5 10 7 / 0) 70%);
+  }
+
+  .banner-copy {
+    padding: 16px 20px;
+  }
+
+  .banner-copy h1 {
+    font-size: clamp(1.4rem, 6.4vh, 2.1rem);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .banner {
+    row-gap: clamp(22px, 4vw, 36px);
+    padding-top: calc(var(--header) + 12px);
+  }
+
+  .banner-media {
+    aspect-ratio: 4 / 3;
+    background-image: url("/video/hero-phone.jpg");
+    background-position: center;
+  }
+
+  .banner-media video {
+    object-position: center;
+  }
+}
+
+/* A small phone. */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .banner-copy h1 {
+    font-size: 1.75rem;
   }
 }
 
@@ -1173,10 +1360,15 @@ html:has(.waitlist-dialog[open]) {
 
 .button,
 .cta,
+.banner-pause,
 .field input,
 .select-trigger,
 .waitlist-submit {
   --g2: 11px;
+}
+
+.banner-media {
+  --g2: 14px;
 }
 
 /* The list's corner is its row's corner plus the padding between them. */
@@ -1201,6 +1393,8 @@ html:has(.waitlist-dialog[open]) {
   .compare-shot img,
   .research-photo img,
   .person img,
+  .banner-media,
+  .banner-pause,
   .button,
   .cta,
   .field input,
@@ -1224,6 +1418,8 @@ html:has(.waitlist-dialog[open]) {
   .compare-shot img,
   .research-photo img,
   .person img,
+  .banner-media,
+  .banner-pause,
   .cta,
   .field input,
   .select-trigger,
@@ -1252,6 +1448,13 @@ html:has(.waitlist-dialog[open]) {
   .cta:focus-visible {
     outline-color: var(--field);
     outline-offset: -5px;
+  }
+
+  /* On the footage the filled button is the light one, so its inside ring is the dark colour. */
+  @media (min-aspect-ratio: 1/1) {
+    .banner-copy .cta:focus-visible {
+      outline-color: var(--band);
+    }
   }
 
   .waitlist-submit:focus-visible {

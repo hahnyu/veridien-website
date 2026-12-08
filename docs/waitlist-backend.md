@@ -13,7 +13,7 @@ For whoever works on it next, a person or an agent. Read all of it first.
 | File | What it is |
 |---|---|
 | `app/waitlist-fields.ts` | The roles, interests, length limits and the endpoint path. The form, the backend and the check all read this one file. |
-| `app/waitlist.tsx` | The dialog and its form. `openWaitlist()` opens it; the "Join the waitlist" buttons in `app/site-header.tsx` and `app/routes/home.tsx` call that. |
+| `app/waitlist.tsx` | The dialog and its form. `openWaitlist()` opens it; the "Join the waitlist" buttons in `app/site-header.tsx` and `app/routes/home.tsx` call that. `watchWaitlist()` tells the page's two videos when it opens and closes, so they pause behind it. |
 | `app/select.tsx` | The form's two dropdowns, drawn by the page so their lists match the dialog. Each sends its answer through a hidden input. |
 | `backend/cloudflare/worker.ts` | The backend: stores the row, and emails the team when the row is new. |
 | `backend/cloudflare/schema.sql` | The table. |
@@ -150,7 +150,7 @@ The lists and limits change in `app/waitlist-fields.ts` alone. A new field touch
 ## Known limits
 
 - Nothing limits how often one sender may post. If junk arrives, add a Cloudflare rate limiting rule on `/api/waitlist`.
-- With JavaScript off, the form posts as an ordinary form and gets 415. The hero already needs JavaScript, so this was left.
+- With JavaScript off, the form posts as an ordinary form and gets 415. The buttons that open the form already need JavaScript, so this was left.
 - If the backend is ever unreachable, the form says "That didn't go through" and offers a link that emails the same answers to contact@veridienlabs.org.
 
 ## What has been tested

@@ -20,6 +20,19 @@ export function openWaitlist() {
   if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
 }
 
+/**
+ * Tells a listener each time the form opens or closes, so that what moves behind it can stop meanwhile.
+ * Returns the function that ends the watch.
+ */
+export function watchWaitlist(listener: (open: boolean) => void) {
+  const dialog = document.getElementById(DIALOG_ID);
+  if (!(dialog instanceof HTMLDialogElement)) return () => {};
+  // showModal() and close() both change the open attribute, in every browser.
+  const observer = new MutationObserver(() => listener(dialog.open));
+  observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+  return () => observer.disconnect();
+}
+
 /** The same answers as an email, so a failed request never loses what the person typed. */
 function mailto(contact: string, entry: Entry) {
   const body = [

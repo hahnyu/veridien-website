@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { wantsStill } from "./scroll-explode";
+import { watchWaitlist } from "./waitlist";
 
 /** Where the taller encode applies: its panel text stays readable at phone widths, and the wide one's does not. */
 const PHONE = "(max-width: 559px) and (orientation: portrait)";
 
 /**
  * The guided walkthrough, playing quietly in the page. It downloads nothing until it is on screen, plays
- * once while it is, and then offers a replay. On reduced motion, data saver or no JavaScript it stays its
+ * once while it is, pauses while the waitlist form is open over it, and then offers a replay. On reduced motion, data saver or no JavaScript it stays its
  * poster. Clicking or pressing Enter pauses it, since moving content needs a way to stop.
  */
 export function Walkthrough() {
@@ -22,15 +23,28 @@ export function Walkthrough() {
     if (matchMedia(PHONE).matches) video.poster = "/video/walkthrough-phone.jpg";
     if (wantsStill()) return;
 
+    let seen = false;
+    let covered = false;
+    const sync = () => {
+      if (seen && !covered && !held.current && !video.ended) void video.play().catch(() => {});
+      else video.pause();
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !held.current && !video.ended) void video.play().catch(() => {});
-        else video.pause();
+        seen = entry.isIntersecting;
+        sync();
       },
       { threshold: 0.25 },
     );
     observer.observe(video);
-    return () => observer.disconnect();
+    const unwatch = watchWaitlist((open) => {
+      covered = open;
+      sync();
+    });
+    return () => {
+      observer.disconnect();
+      unwatch();
+    };
   }, []);
 
   const replay = () => {

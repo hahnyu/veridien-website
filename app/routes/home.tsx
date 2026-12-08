@@ -1,6 +1,6 @@
 import { Compare } from "../compare";
 import { glideTo } from "../glide";
-import { ScrollExplode } from "../scroll-explode";
+import { HeroVideo } from "../hero-video";
 import { EMAIL, Partner, People, Research } from "../sections";
 import { SiteHeader } from "../site-header";
 import { openWaitlist, WaitlistDialog } from "../waitlist";
@@ -28,19 +28,19 @@ export default function Home() {
     <>
       <SiteHeader />
       <main>
-        <ScrollExplode alt="The Veridien dome simulator on its base, with two graspers and a laparoscope through its ports.">
-          <div className="hero-copy">
-            <h1>Every patient is unique. Surgical training should be too.</h1>
-            <div className="hero-actions">
-              <a className="button" href="#partner" onClick={glideTo}>
-                Partner with us
-              </a>
-              <button className="cta" type="button" onClick={openWaitlist}>
-                Join the waitlist
-              </button>
-            </div>
+        <HeroVideo label="The Veridien dome simulator in use in a dim lab: a gloved hand holds the laparoscope at the top of the dome, and a laptop beside it shows the view inside, a hydrogel uterus being operated on.">
+          <h1>
+            <span>Every patient is unique.</span> <span>Surgical training should be too.</span>
+          </h1>
+          <div className="banner-actions">
+            <a className="button" href="#partner" onClick={glideTo}>
+              Partner with us
+            </a>
+            <button className="cta" type="button" onClick={openWaitlist}>
+              Join the waitlist
+            </button>
           </div>
-        </ScrollExplode>
+        </HeroVideo>
         <section className="section statement">
           <p>
             Veridien is building an AI-enabled laparoscopic trainer that works with our custom
