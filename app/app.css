@@ -672,14 +672,73 @@ a:focus-visible {
  * on a 1x screen (OCR judge), and never outgrows a short landscape screen. Below 1200 px the words stack
  * around it. Portrait phones get the taller encode, at full width.
  */
-/* One line on its own, in the white space under the hero. */
-.statement p {
-  max-width: 26em;
+/*
+ * Under the hero: what is being built, in one sentence and one more for each of its three parts, with the whole setup beside
+ * it. The picture is a rendering on white; multiply lets its white take the page's colour, so it stands on
+ * the page without a box, and its edges are feathered to white in the file.
+ */
+.statement-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .statement-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.statement-lead {
+  max-width: 22em;
   color: var(--ink);
   font-size: var(--h2);
   line-height: 1.22;
   letter-spacing: -0.02em;
   text-wrap: balance;
+}
+
+.statement-points {
+  max-width: 30em;
+  margin: clamp(28px, 3.5vw, 44px) 0 0;
+}
+
+.statement-points > div {
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.statement-points > div:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.statement-points dt {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.statement-points dd {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+}
+
+/* "3-D" stays on one line. */
+.statement-points .nowrap {
+  white-space: nowrap;
+}
+
+.statement-figure {
+  justify-self: center;
+  width: min(90%, 500px);
+  margin: 0;
+}
+
+.statement-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
 }
 
 .walkthrough-media {
