@@ -504,13 +504,19 @@ a:focus-visible {
   margin-top: 4px;
 }
 
-/* On the dark panel the two buttons take the page's light colour: the outline one drawn in it, the filled one filled with it. */
+/*
+ * On the dark panel the two buttons take the page's light colour: the outline one drawn in it, the filled one
+ * filled with it. Under the pointer neither turns green: the outline one gains a faint white fill and the filled
+ * one goes from the page's off-white to white.
+ */
 .banner-copy .button {
   color: var(--field);
+  transition: background-color 150ms ease, scale 150ms ease;
 }
 
 .banner-copy .button:hover {
-  color: var(--on-ink-soft);
+  color: var(--field);
+  background: rgb(255 255 255 / 0.1);
 }
 
 .banner-copy .cta {
@@ -519,7 +525,7 @@ a:focus-visible {
 }
 
 .banner-copy .cta:hover {
-  background: var(--on-ink-soft);
+  background: #fff;
 }
 
 .banner-copy .button:focus-visible,
